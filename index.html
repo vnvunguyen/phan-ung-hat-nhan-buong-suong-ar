@@ -163,7 +163,7 @@ dialog{position:static;max-width:none;padding:0}#mk{width:140mm}
   <div id="info" hidden>
     <h2>Đặt buồng sương vào lớp học</h2>
     <ol><li>Bấm <b>Marker</b>, in ra giấy A4 hoặc mở trên màn hình một thiết bị khác.</li><li>Chọn <b>AR marker</b>, cho phép dùng camera.</li><li>Hướng camera vào marker, giữ trọn viền đen và lề trắng trong khung hình. Xoay tờ giấy hoặc đi quanh nó để ngắm buồng.</li></ol>
-    <p>Không có marker thì dùng <b>AR tự do</b>. Kéo để xoay, chụm hai ngón hoặc lăn chuột để đổi cỡ.</p>
+    <p>Thẻ AR đã in cho các bài trước cũng dùng được ở đây. Không có marker thì dùng <b>AR tự do</b>. Kéo để xoay, chụm hai ngón hoặc lăn chuột để đổi cỡ.</p>
     <h2>Vì sao nhìn thấy vết?</h2>
     <p>Buồng chứa hơi cồn quá bão hoà trên một đáy rất lạnh. Hạt tích điện bay qua làm ion hoá khí, hơi cồn ngưng tụ quanh các ion thành chuỗi giọt sương. Ta thấy giọt sương, không thấy bản thân hạt.</p>
     <table><tr><th>Hạt</th><th>Vết</th></tr><tr><td>α</td><td>đậm, thẳng, dài vài cm</td></tr><tr><td>proton</td><td>mảnh, rất dài, thường ra khỏi buồng</td></tr><tr><td>oxygen-17</td><td>đậm, rất ngắn</td></tr></table>
@@ -178,8 +178,8 @@ dialog{position:static;max-width:none;padding:0}#mk{width:140mm}
 </div>
 
 <dialog id="dlg" aria-label="Marker AR">
-  <svg id="mk" viewBox="0 0 9 9" shape-rendering="crispEdges" role="img" aria-label="Marker vuông đen trắng"></svg>
-  <p>In trên giấy A4 không bóng, hoặc mở trang này trên một máy khác rồi đưa camera vào. Giữ nguyên lề trắng quanh viền đen.</p>
+  <svg id="mk" viewBox="0 0 10 10" shape-rendering="crispEdges" role="img" aria-label="Marker vuông đen trắng"></svg>
+  <p>In trên giấy A4 không bóng, hoặc mở trang này trên một máy khác rồi đưa camera vào. Giữ nguyên lề trắng quanh viền đen. Đây là thẻ số 1 dùng chung: thẻ đã in cho các bài AR trước cũng dùng được.</p>
   <div class="row"><button id="bprint">In marker</button><button id="bclose" class="main">Đóng</button></div>
 </dialog>
 
@@ -225,11 +225,18 @@ if(typeof module!=='undefined')module.exports=PHYS;
 </script>
 
 <script id="marker">
-/* Nhận diện một marker vuông 7x7 ô và tính tư thế, không dùng thư viện */
+/* Nhận diện thẻ marker vuông (dùng chung với các bài AR khác) và tính tư thế, không dùng thư viện */
 const MARKER=(()=>{
-  const CODE=['11010','10011','01000','11101','00110'].map(r=>[...r].map(Number)); // 1 = ô trắng
-  const rot=c=>c.map((r,i)=>r.map((_,j)=>c[4-j][i]));                                // xoay 90° theo chiều kim đồng hồ
-  const ROT=[CODE];for(let i=0;i<3;i++)ROT.push(rot(ROT[i]));
+  // Các họ thẻ dùng chung; 1 = ô trắng, không kể viền đen
+  const MIP='d2b63a09d 6001134e5 1206fbe72 ff8ad6cb4 85da9bc49 b461afe9c 6db51fe13 5248c541f 008f34503 8ea462ece eac2be76d 1af615c44 b48a49f27 2e4e1283b 78b1f2fa8 27d34f57e 89222fff1 4c1669406'.split(' '); // ArUco MIP 36h12, thẻ số 0 đến 17
+  const card=(name,bits,tol)=>{const n=Math.sqrt(bits.length);return{name,n,tol,cells:Array.from({length:n},(_,j)=>[...bits.slice(j*n,j*n+n)].map(Number))}};
+  const CARDS=[...MIP.map((x,i)=>card('MIP'+i,x.split('').map(c=>parseInt(c,16).toString(2).padStart(4,'0')).join(''),4)),
+    card('4x4','1101001010000110',0),                    // nhóm bài điện trường
+    card('278','1011110000101111011101001',1)];           // bài tán xạ hạt alpha
+  const rot=c=>c.map((r,i)=>r.map((_,j)=>c[c.length-1-j][i]));                                // xoay 90° theo chiều kim đồng hồ
+  for(const c of CARDS){c.rot=[c.cells];for(let i=0;i<3;i++)c.rot.push(rot(c.rot[i]))}
+  const SIZES=[...new Set(CARDS.map(c=>c.n))];
+  const svg=(c=CARDS[1])=>`<rect width="${c.n+4}" height="${c.n+4}" fill="#fff"/><rect x="1" y="1" width="${c.n+2}" height="${c.n+2}"/>`+c.cells.flatMap((r,j)=>r.map((v,i)=>v?`<rect x="${i+2}" y="${j+2}" width="1" height="1" fill="#fff"/>`:'')).join('');
   let W=0,H=0,integ,bin,q;
   function solve(A,b){const n=b.length;
     for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;
@@ -264,13 +271,14 @@ const MARKER=(()=>{
     const out=[];for(let i=0;i<4;i++){const p=L[(i+3)%4],r=L[i],d=p[0]*r[1]-p[1]*r[0];if(Math.abs(d)<1e-3)return null;
       out.push([(p[2]*r[1]-p[1]*r[2])/d,(p[0]*r[2]-p[2]*r[0])/d]);if(Math.hypot(out[i][0]-c[i][0],out[i][1]-c[i][1])>14)return null}
     return out}
-  function decode(g,c){const h=homog(SQ,c);if(!h)return null;const v=[];let lo=255,hi=0;
-    for(let j=0;j<7;j++)for(let i=0;i<7;i++){let s=0;for(const[a,b]of[[0,0],[.2,.2],[-.2,.2],[.2,-.2],[-.2,-.2]]){const p=app(h,(i+.5+a)/7,(j+.5+b)/7);s+=at(g,p[0],p[1])}s/=5;v.push(s);if(s<lo)lo=s;if(s>hi)hi=s}
-    if(hi-lo<30)return null;const t=(lo+hi)/2;let bad=0;
-    for(let j=0;j<7;j++)for(let i=0;i<7;i++)if((!i||!j||i===6||j===6)&&v[j*7+i]>t)bad++;
-    if(bad>2)return null;let best=null;
-    ROT.forEach((R,k)=>{let e=0;for(let j=0;j<5;j++)for(let i=0;i<5;i++)if((v[(j+1)*7+i+1]>t?1:0)!==R[j][i])e++;if(!best||e<best.e)best={e,k}});
-    return best.e<=2?best:null}
+  function decode(g,c){const h=homog(SQ,c);if(!h)return null;let best=null;
+    for(const n of SIZES){const N=n+2,v=[];let lo=255,hi=0,bad=0;
+      for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0;for(const[a,b]of[[0,0],[.2,.2],[-.2,.2],[.2,-.2],[-.2,-.2]]){const p=app(h,(i+.5+a)/N,(j+.5+b)/N);s+=at(g,p[0],p[1])}s/=5;v.push(s);if(s<lo)lo=s;if(s>hi)hi=s}
+      if(hi-lo<30)continue;const t=(lo+hi)/2;
+      for(let j=0;j<N;j++)for(let i=0;i<N;i++)if((!i||!j||i===N-1||j===N-1)&&v[j*N+i]>t)bad++;
+      if(bad>2)continue;
+      for(const C of CARDS)if(C.n===n)C.rot.forEach((R,k)=>{let e=0;for(let j=0;j<n&&e<=C.tol;j++)for(let i=0;i<n;i++)if((v[(j+1)*N+i+1]>t?1:0)!==R[j][i])e++;if(e<=C.tol&&(!best||e/n/n<best.e))best={e:e/n/n,k,name:C.name}})}
+    return best}
   /* g: ảnh xám Uint8 w*h -> 4 góc [TL,TR,BR,BL] của marker hoặc null */
   function detect(g,w,h){
     if(w!==W||h!==H){W=w;H=h;integ=new Uint32Array((w+1)*(h+1));bin=new Uint8Array(w*h);q=new Int32Array(w*h)}
@@ -291,7 +299,7 @@ const MARKER=(()=>{
       let c=[A,D,C,B],ar=0;for(let i=0;i<4;i++){const p=c[i],r=c[(i+1)%4];ar+=p[0]*r[1]-p[1]*r[0]}
       if(ar<0)c=[A,B,C,D];ar=Math.abs(ar)/2;if(ar<200||(best&&best.ar>ar))continue;
       if(!decode(g,c))continue;let r=refine(g,c);r=r&&(refine(g,r)||r);const f=r&&decode(g,r)?r:c,d=decode(g,f);
-      if(d)best={ar,c:[0,1,2,3].map(i=>f[(i+d.k)%4])}}
+      if(d){best={ar,c:[0,1,2,3].map(i=>f[(i+d.k)%4])};best.c.name=d.name}}
     return best&&best.c}
   const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
   function rv(w){const t=Math.hypot(...w);if(t<1e-9)return[1,0,0,0,1,0,0,0,1];const[x,y,z]=w.map(v=>v/t),c=Math.cos(t),s=Math.sin(t),k=1-c;
@@ -317,7 +325,7 @@ const MARKER=(()=>{
       const cost=p=>Math.sqrt(p.e)+(prev?.004*Math.min(1,Math.hypot(p.R[2]-prev.R[2],p.R[5]-prev.R[5],p.R[8]-prev.R[8])):0);
       if(P2.R[8]<0&&cost(P2)<cost(P1))P=P2}
     return P}
-  return{CODE,detect,pose};
+  return{CARDS,svg,detect,pose};
 })();
 if(typeof module!=='undefined')module.exports=MARKER;
 </script>
@@ -329,7 +337,7 @@ const vn=(x,d=2)=>x.toFixed(d).replace('.',',').replace('-','−');
 const nuc=(A,Z,X)=>`<span class="nuc"><i><span>${A}</span><span>${Z}</span></i>${X}</span>`;
 const NU={a:nuc(4,2,'He'),N:nuc(14,7,'N'),p:nuc(1,1,'H'),O17:nuc(17,8,'O'),O16:nuc(16,8,'O'),F:nuc(18,9,'F')+'*'};
 $('eq').innerHTML=[NU.a,'+',NU.N,'→',NU.p,'+',NU.O17].map(x=>`<span>${x}</span>`).join('');
-$('mk').innerHTML='<rect width="9" height="9" fill="#fff"/><rect x="1" y="1" width="7" height="7"/>'+MARKER.CODE.flatMap((r,j)=>r.map((v,i)=>v?`<rect x="${i+2}" y="${j+2}" width="1" height="1" fill="#fff"/>`:'')).join('');
+$('mk').innerHTML=MARKER.svg();
 
 /* ---------- WebGL tối giản ---------- */
 const cv=$('gl'),gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});
@@ -556,7 +564,7 @@ function render(){
   for(const e of tags.values())e.style.display=e._on?'':'none'}
 let msgV='';
 function message(now){let m='';if(st.err&&performance.now()-st.errT<9000)m=st.err;
-  else if(st.view==='marker'&&!(now-st.seen<.7))m='Hướng camera vào marker. Giữ trọn viền đen và lề trắng trong khung hình.';
+  else if(st.view==='marker'&&!(now-st.seen<.7))m='Hướng camera vào marker (thẻ của các bài AR trước cũng được). Giữ trọn viền đen và lề trắng trong khung hình.';
   if(m!==msgV||$('msg').textContent!==m)$('msg').textContent=msgV=m}
 function step(dt){
   const now=performance.now()/1e3;if(st.view==='marker'&&stream)trackMarker(now);
