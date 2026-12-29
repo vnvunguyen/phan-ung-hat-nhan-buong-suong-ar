@@ -3,128 +3,101 @@
 <head>
 <meta charset="utf-8">
 <title>Buồng sương AR</title>
-<meta name="claude:search" content="Thí nghiệm ảo tăng cường (AR) về phản ứng hạt nhân: chùm hạt alpha (helium) bắn phá nitrogen tạo proton và oxygen-17, quan sát bằng vết trong buồng sương. Người dùng bật chùm tia, đổi nguồn và chất khí, xem từng bước phản ứng, và phân biệt vết phản ứng với vết tán xạ. Mô hình 3D buồng kính nền đen, đặt được lên marker qua camera. Còn gọi là thí nghiệm Rutherford, Blackett, cloud chamber simulator.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Thí nghiệm ảo tăng cường (AR) về phản ứng hạt nhân: chùm hạt alpha (helium) bắn phá nitrogen tạo proton và oxygen-17, quan sát bằng vết trong buồng sương. Người dùng bật chùm tia, đổi nguồn và chất khí, xem từng bước phản ứng, và phân biệt vết phản ứng với vết tán xạ. Mô hình 3D buồng kính nền đen, đặt được lên thẻ AR qua camera hoặc lên mặt bàn. Còn gọi là thí nghiệm Rutherford, Blackett, cloud chamber simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--ink:#12211f;--soft:#52625f;--line:#d5dcd8;--paper:#fff;--deep:#0b2426;--hot:#c8401a;--a:#ffb02e;--p:#ff5f57;--o:#4db4ff;--n:#58d29a}
+:root{color-scheme:light;--navy:#15233a;--deep:#0d1726;--red:#c01f27;--ink:#17212f;--mute:#536072;--line:#d5dbe3;--pale:#e9edf3;--gold:#ffd43b}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;font:16px/1.5 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow:hidden}
-#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 390px}
-#app.wide{grid-template-columns:minmax(0,1fr) 0}
-#app.wide #panel{display:none}
-#stage{position:relative;overflow:hidden;background:radial-gradient(90% 80% at 50% 38%,#24565a,#0b2426 75%);touch-action:none;user-select:none;-webkit-user-select:none}
-#cam,#gl{position:absolute;inset:0;width:100%;height:100%}
-#cam{object-fit:cover;display:none}
-.ar #cam{display:block}
-.mirror #cam,.mirror #gl{transform:scaleX(-1)}
-#gl{cursor:grab}
-#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.tag{position:absolute;left:0;top:0;padding:2px 9px;border-radius:6px;background:rgba(5,20,22,.82);color:#fff;font-weight:600;font-size:15px;white-space:nowrap;border-bottom:3px solid var(--c,#fff)}
-.bar{position:absolute;display:flex;flex-wrap:wrap;gap:8px;left:12px;right:12px;pointer-events:none}
-.bar>*{pointer-events:auto}
-#top{top:12px;justify-content:space-between}
-#bot{bottom:12px;justify-content:center}
-#msg{position:absolute;left:50%;top:76px;transform:translateX(-50%);width:max-content;max-width:min(88%,480px);padding:10px 16px;border-radius:10px;background:rgba(5,20,22,.86);color:#fff;font-size:15px;text-align:center}
-#msg:empty{display:none}
-button,select{font:inherit;font-weight:600;min-height:44px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 14px;cursor:pointer}
-button:hover{border-color:var(--ink)}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid #2b8cff;outline-offset:2px}
-.seg{display:flex;background:rgba(5,20,22,.72);border-radius:11px;padding:3px}
-.seg button{background:none;border:0;color:#dcebea;padding:0 13px;font-size:15px}
-.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
-.dark button{background:rgba(5,20,22,.72);color:#fff;border-color:transparent;font-size:15px;padding:0 13px}
-.dark button:hover{border-color:#fff}
-.dark button[aria-pressed=true]{background:#fff;color:var(--ink)}
-.dark{display:flex;flex-wrap:wrap;gap:6px}
-.main{background:var(--hot);border-color:var(--hot);color:#fff}
-#panel{overflow-y:auto;padding:20px 22px 40px;border-left:1px solid var(--line)}
-h1{font-size:25px;line-height:1.15;margin:0 0 10px;font-weight:700;text-wrap:balance}
-h2{font-size:18px;line-height:1.3;margin:22px 0 6px}
-p{margin:0 0 10px}
-small,.soft{color:var(--soft);font-size:14px}
-.eq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;font-size:21px;font-weight:600;margin:0 0 14px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Be Vietnam Pro","Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden}
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px}
+header{grid-column:1/-1;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;padding:6px 14px;cursor:pointer;background:var(--pale);color:var(--ink);font-weight:500;line-height:1.25}
+button:hover{filter:brightness(.95)}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--navy);color:#fff}
+button.main{background:var(--red);color:#fff;font-weight:600}
+button.wide{width:100%;margin-top:8px}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+nav{display:flex;gap:4px}
+nav button{background:none;color:#fff;white-space:nowrap}nav button:hover{background:#2a3c5a;filter:none}nav button[aria-pressed=true]{background:#fff;color:var(--deep);font-weight:600}
+#stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#2b3d57,var(--deep) 78%);touch-action:none;user-select:none;-webkit-user-select:none}
+#cam,#gl,#tags{position:absolute;inset:0;width:100%;height:100%}
+#cam{object-fit:cover;visibility:hidden}.feed #cam{visibility:visible}
+#gl{display:block;cursor:grab}#gl:active{cursor:grabbing}
+#tags{pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;padding:2px 9px;border-radius:6px;background:var(--deep);color:#fff;font-weight:600;font-size:15px;white-space:nowrap;border-bottom:3px solid var(--c,#fff)}
+#top{position:absolute;z-index:3;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#hint{width:max-content;max-width:min(100%,560px);margin:0;background:var(--deep);color:#fff;padding:8px 14px;border-radius:8px;text-align:center}
+#hint b{display:block}
+#bar{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+#bar>*{pointer-events:auto}#bar button{background:#fff}#bar button[aria-pressed=true]{background:var(--gold);color:var(--deep);font-weight:600}#bar button.main{background:var(--red);color:#fff}
+.tool{display:flex;align-items:center;gap:10px;background:#fff;border-radius:8px;padding:0 12px;min-height:44px;font-weight:500}.tool input{width:140px;height:44px;margin:0}input{accent-color:var(--red)}
+.feed #bar button,.feed #hint{box-shadow:0 0 0 1px #0d172640,0 1px 4px #0d172640}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.row button{flex:1 1 auto}
+#panel{border-left:1px solid var(--line);overflow-y:auto;padding:0 20px calc(28px + env(safe-area-inset-bottom));background:#fff}
+#tabs{position:sticky;top:0;z-index:1;background:#fff;display:flex;gap:2px;margin:0 -20px 14px;padding:0 12px;border-bottom:1px solid var(--line)}
+#tabs button{flex:1 1 auto;background:none;color:var(--mute);border-radius:0;border-bottom:3px solid transparent;padding:10px 4px;font-size:15px}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red);font-weight:600}#tabs #sheetX{flex:none;width:44px;display:none}
+h2{font-size:19px;line-height:1.25;margin:22px 0 8px;text-wrap:balance}h2:first-child{margin-top:0}
+p{margin:0 0 12px}.soft{font-size:14px;color:var(--mute)}a{color:#1a4fa8}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;font-size:20px;font-weight:600;background:var(--pale);border-radius:8px;padding:8px 14px;margin:0 0 14px}
 .nuc{display:inline-flex;vertical-align:middle;align-items:center;white-space:nowrap}
 .nuc i{display:inline-grid;font-style:normal;font-size:.62em;line-height:1.05;text-align:right;margin-right:2px}
-#tabs{display:flex;border-bottom:1px solid var(--line);margin:0 -22px 16px;padding:0 14px}
-#tabs button{flex:1;border:0;border-radius:0;padding:0 4px;font-size:15px;background:none;color:var(--soft);border-bottom:3px solid transparent}
-#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--hot)}
-label.f{display:block;margin:0 0 14px;font-weight:600;font-size:15px}
-label.f select,label.f input{width:100%;margin-top:4px;display:block}
-input[type=range]{accent-color:var(--hot);height:32px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.row button{flex:1 1 auto}
+label.f{display:block;margin:0 0 14px;font-weight:500}
+label.f select,label.f input{width:100%;min-height:44px;margin-top:4px;display:block}
+select{border:1px solid #8592a3;border-radius:8px;background:#fff;padding:0 10px}
 .count{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0;border-block:1px solid var(--line);padding:10px 0}
-.count b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
-.count span{font-size:14px;color:var(--soft)}
-#fork{background:#fdeee8;border-radius:10px;padding:12px 14px;margin:0 0 14px}
-#cap{min-height:104px;background:#eef3f0;border-radius:10px;padding:12px 14px;margin-bottom:12px}
-#cap b{display:block}
+.count b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.count span{font-size:14px;color:var(--mute)}
+#fork,#cap{background:var(--pale);border-radius:8px;padding:12px 14px;margin:0 0 14px}
+#cap{min-height:104px}#cap b{display:block}
 table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:12px;font-variant-numeric:tabular-nums}
-td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
-td:first-child,th:first-child{text-align:left}
-th{font-weight:600;font-size:14px;color:var(--soft)}
-.fb{border-radius:10px;padding:12px 14px;margin-bottom:12px}
-.fb.ok{background:#dff3e7}.fb.no{background:#fde4dc}
-ol,ul{margin:0 0 12px;padding-left:22px}li{margin-bottom:5px}
-dialog{border:0;border-radius:14px;padding:22px;max-width:min(94vw,560px);max-height:94vh;color:var(--ink);text-align:center}
-dialog::backdrop{background:rgba(5,20,22,.7)}
-#mk{width:min(74vw,56vh,380px);display:block;margin:0 auto 12px}
-[hidden]{display:none!important}
-@media(max-width:820px){
-#app{grid-template-columns:minmax(0,1fr);grid-template-rows:56% minmax(0,1fr)}
-#app.wide{grid-template-columns:minmax(0,1fr);grid-template-rows:100% 0}
-#panel{border-left:0;padding:14px 16px 32px}
-#tabs{margin-inline:-16px}
-.seg button,.dark button{padding:0 10px;font-size:14px}
-h1{font-size:22px}.tag{font-size:13px;padding:1px 6px}#msg{top:112px;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{font-weight:500;font-size:14px;color:var(--mute)}
+.fb{border-radius:8px;padding:12px 14px;margin-bottom:12px;color:#fff}.fb.ok{background:#15703f}.fb.no{background:#a3211a}
+ul,ol{margin:0 0 14px;padding-left:22px}li{margin-bottom:6px}
+dialog{border:0;border-radius:12px;max-width:430px;width:calc(100% - 32px);max-height:94vh;padding:20px;color:var(--ink)}dialog::backdrop{background:#0d1726b0}dialog p{margin:6px 0 14px;font-size:15px}#err:empty{display:none}#err{color:#a3211a;font-weight:600}
+#mk{width:min(100%,60vh);display:block;margin:auto}
+.xr,.xr #stage{background:none}.xr #gl,.xr #cam{visibility:hidden}
+@media(max-width:860px){
+ #app{grid-template:auto minmax(0,60fr) minmax(0,40fr)/minmax(0,1fr)}
+ header{padding:6px 6px 0}h1{font-size:17px;padding:2px 8px 0}nav{width:100%;gap:0}nav button{flex:1 1 auto;padding:4px;font-size:14px;line-height:1.2;white-space:normal;border-radius:8px 8px 0 0}
+ #panel{border-left:0}#bar{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));gap:6px}#bar button{flex:1 1 auto;padding:4px 10px;font-size:14px}.tool{flex:1 1 100%}.tool input{flex:1}
+ #top{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top))}#hint{font-size:15px}.tag{font-size:13px;padding:1px 6px}
 }
-@media print{
-@page{size:A4;margin:15mm}
-body{overflow:visible}#app,dialog>:not(#mk){display:none!important}
-dialog{position:static;max-width:none;padding:0}#mk{width:140mm}
+/* Màn hình nhỏ khi bật camera: hình chiếm cả màn hình, bảng kéo lên từ dưới */
+@media(max-width:860px),(max-height:500px){
+ .ar #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}.ar h1{display:none}
+ .ar #panel{display:none}.ar.open #panel{display:block;position:fixed;z-index:5;left:0;right:0;bottom:0;height:56%;border-radius:14px 14px 0 0;box-shadow:0 -4px 20px #0006}.ar #tabs #sheetX{display:block}
 }
+@media(min-width:861px) and (min-height:501px){.ar:not(.xr) #more{display:none}}
+@media(max-width:940px) and (max-height:500px){body:not(.ar) #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 290px}h1{display:none}header{padding:4px 8px}nav button{border-radius:8px}}
+.xr header,.xr #panel,.xr #more{display:none!important}.xr #app{grid-template:minmax(0,1fr)/minmax(0,1fr)!important}
 </style>
 </head>
 <body>
 <div id="app">
-<section id="stage" aria-label="Mô hình buồng sương">
+<header><h1>Phản ứng hạt nhân trong buồng sương</h1><nav id="modes" aria-label="Chế độ"></nav></header>
+<main id="stage">
   <video id="cam" playsinline muted></video>
-  <canvas id="gl"></canvas>
+  <canvas id="gl" aria-label="Buồng sương 3D. Kéo để xoay, chụm hai ngón hoặc lăn chuột để phóng to."></canvas>
   <div id="tags"></div>
-  <div class="bar" id="top">
-    <div class="seg" role="group" aria-label="Chế độ xem">
-      <button id="v3d" aria-pressed="true">3D</button>
-      <button id="vmk" aria-pressed="false">AR marker</button>
-      <button id="vfree" aria-pressed="false">AR tự do</button>
-    </div>
-    <div class="dark">
-      <button id="bmk">Marker</button>
-      <button id="bflip" hidden>Lật gương</button>
-      <button id="bcam" hidden>Đổi camera</button>
-      <button id="bwide" aria-pressed="false">Mở rộng</button>
-    </div>
-  </div>
-  <div id="msg" role="status"></div>
-  <div class="bar dark" id="bot">
-    <button id="bpause" aria-pressed="false">Tạm dừng</button>
-    <button id="btint" aria-pressed="false">Tô màu vết</button>
-    <button id="btop">Nhìn từ trên</button>
-    <button id="breset">Đặt lại góc nhìn</button>
-  </div>
-</section>
+  <div id="top"><p id="hint" role="status" hidden></p></div>
+  <div id="bar"></div>
+</main>
 
 <aside id="panel">
-  <h1>Bắn phá nitrogen bằng hạt α trong buồng sương</h1>
-  <div class="eq" id="eq"></div>
   <div id="tabs" role="tablist">
     <button role="tab" id="t-beam" aria-selected="true">Chùm tia</button>
     <button role="tab" id="t-react" aria-selected="false">Phản ứng</button>
     <button role="tab" id="t-quiz" aria-selected="false">Thử thách</button>
-    <button role="tab" id="t-info" aria-selected="false">Hướng dẫn</button>
+    <button role="tab" id="t-info" aria-selected="false">Bài học</button>
+    <button id="sheetX" aria-label="Đóng bảng">✕</button>
   </div>
+  <div class="eq" id="eq"></div>
 
   <div id="beam">
     <div class="row"><button id="bbeam" class="main">Tắt chùm α</button><button id="bclear">Xoá số đếm</button></div>
@@ -161,9 +134,10 @@ dialog{position:static;max-width:none;padding:0}#mk{width:140mm}
   </div>
 
   <div id="info" hidden>
-    <h2>Đặt buồng sương vào lớp học</h2>
-    <ol><li>Bấm <b>Marker</b>, in ra giấy A4 hoặc mở trên màn hình một thiết bị khác.</li><li>Chọn <b>AR marker</b>, cho phép dùng camera.</li><li>Hướng camera vào marker, giữ trọn viền đen và lề trắng trong khung hình. Xoay tờ giấy hoặc đi quanh nó để ngắm buồng.</li></ol>
-    <p>Thẻ AR đã in cho các bài trước cũng dùng được ở đây. Không có marker thì dùng <b>AR tự do</b>. Kéo để xoay, chụm hai ngón hoặc lăn chuột để đổi cỡ.</p>
+    <h2>Xem AR</h2>
+    <p>Bấm <b>Xem AR</b> ở thanh trên cùng, rồi chọn một trong hai cách.</p>
+    <ol><li><b>Đặt lên mặt bàn</b> (Android có ARCore, trình duyệt Chrome): quét mặt bàn, chạm để đặt buồng sương. Nút này chỉ hiện trên máy hỗ trợ.</li><li><b>Camera và thẻ AR</b> (cả iPhone): hướng camera vào <a href="the-ar.html" target="_blank" rel="noopener">thẻ AR đã in</a>. Thẻ của các bài AR khác cũng dùng được.</li></ol>
+    <p>Hình camera chỉ xử lí trên máy, không gửi đi đâu.</p>
     <h2>Vì sao nhìn thấy vết?</h2>
     <p>Buồng chứa hơi cồn quá bão hoà trên một đáy rất lạnh. Hạt tích điện bay qua làm ion hoá khí, hơi cồn ngưng tụ quanh các ion thành chuỗi giọt sương. Ta thấy giọt sương, không thấy bản thân hạt.</p>
     <table><tr><th>Hạt</th><th>Vết</th></tr><tr><td>α</td><td>đậm, thẳng, dài vài cm</td></tr><tr><td>proton</td><td>mảnh, rất dài, thường ra khỏi buồng</td></tr><tr><td>oxygen-17</td><td>đậm, rất ngắn</td></tr></table>
@@ -177,10 +151,18 @@ dialog{position:static;max-width:none;padding:0}#mk{width:140mm}
 </aside>
 </div>
 
-<dialog id="dlg" aria-label="Marker AR">
-  <svg id="mk" viewBox="0 0 10 10" shape-rendering="crispEdges" role="img" aria-label="Marker vuông đen trắng"></svg>
-  <p>In trên giấy A4 không bóng, hoặc mở trang này trên một máy khác rồi đưa camera vào. Giữ nguyên lề trắng quanh viền đen. Đây là thẻ số 1 dùng chung: thẻ đã in cho các bài AR trước cũng dùng được.</p>
-  <div class="row"><button id="bprint">In marker</button><button id="bclose" class="main">Đóng</button></div>
+<dialog id="dlg">
+  <h2>Xem trong không gian thật</h2>
+  <p id="err" role="alert"></p>
+  <div id="xrOpt" hidden><button id="goXR" class="main wide">Đặt lên mặt bàn</button><p>Quét điện thoại quanh mặt bàn, chạm để đặt buồng sương rồi đi vòng quanh quan sát. Không cần in thẻ.</p></div>
+  <button id="goCam" class="main wide">Camera và thẻ AR</button>
+  <p>Hướng camera vào <a href="the-ar.html" target="_blank" rel="noopener">thẻ AR đã in</a>, buồng sương đứng trên thẻ. Chưa có thẻ, mô hình hiện giữa khung hình và em kéo để xoay.</p>
+  <button id="dlgX" class="wide">Đóng</button>
+</dialog>
+<dialog id="card">
+  <svg id="mk" viewBox="0 0 10 10" shape-rendering="crispEdges" role="img" aria-label="Thẻ AR số 1"></svg>
+  <p>Mở thẻ này trên một màn hình khác rồi hướng camera vào, hoặc dùng thẻ số 1 đã in của các bài AR khác.</p>
+  <button id="cardX" class="main wide">Đóng</button>
 </dialog>
 
 <script id="physics">
@@ -341,7 +323,7 @@ $('mk').innerHTML=MARKER.svg();
 
 /* ---------- WebGL tối giản ---------- */
 const cv=$('gl'),gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});
-if(!gl)$('msg').textContent='Trình duyệt này không hỗ trợ WebGL nên không vẽ được mô hình. Hãy thử Chrome, Edge hoặc Safari bản mới.';
+if(!gl)$('hint').hidden=false,$('hint').textContent='Trình duyệt này không hỗ trợ WebGL nên không vẽ được mô hình. Hãy thử Chrome, Edge hoặc Safari bản mới.';
 const M={
   id:()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
   x(a,b){const o=Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o},
@@ -381,6 +363,7 @@ const G={
   lid:lathe([[RAD+.1,LID+.12],[0,LID+.12]]),
   felt:lathe([[7.9,LID-.55],[7.9,LID],[7.3,LID],[7.3,LID-.55],[7.9,LID-.55]]),
   rim:lathe([[8.25,LID-.15],[8.25,LID+.25],[7.85,LID+.25],[7.85,LID-.15],[8.25,LID-.15]]),
+  ring:lathe([[.095,.002],[.08,.002]],48),
   sph:lathe(Array.from({length:15},(_,i)=>{const t=-Math.PI/2+Math.PI*i/14;return[Math.max(1e-4,Math.cos(t)),Math.sin(t)]}),24,true),
   cyl:lathe([[0,0],[1,0],[1,1],[0,1]],20)
 };
@@ -415,8 +398,8 @@ function outgoing(pl,e,t0,k,life){ // hai nhánh sau va chạm
   return{b,B}}
 
 /* ---------- Trạng thái ---------- */
-const st={tab:'beam',view:'3d',beam:true,pause:false,tint:0,t:0,acc:0,rain:0,E:7.69,gas:'N',rate:8,boost:2500,nA:0,nS:0,nR:0,last:null,
-  yaw:.5,pitch:.85,zoom:1,ax:0,az:1,mirror:false,facing:'environment',seen:-9,pose:null};
+const st={tab:'beam',mode:'3d',fb:'',beam:true,pause:false,tint:0,t:0,acc:0,rain:0,E:7.69,gas:'N',rate:8,boost:2500,nA:0,nS:0,nR:0,last:null,
+  yaw:.5,pitch:.85,zoom:1,ax:0,az:1,seen:-9,pose:null};
 let demo=null;
 const REAL=1/50000;
 const gasF=()=>({N:1,air:.78,O:0})[st.gas];
@@ -426,7 +409,7 @@ function fire(){
   if(!kind){track(live,SRC,d,'a',PHYS.range.a(st.E),99,st.t,.16,life,1);return}
   const e=PHYS.event(kind,st.E,st.gas,SRC,d);
   track(live,SRC,d,'a',e.R0,e.s,st.t,.1,life*3,1);outgoing(live,e,st.t+.1,.15,life*3);
-  kind==='react'?st.nR++:st.nS++;st.last=e;$('fork').hidden=false}
+  kind==='react'?st.nR++:st.nS++;const first=!st.last;st.last=e;$('fork').hidden=false;if(first&&st.mode!=='3d')bar()}
 function stats(){$('cA').textContent=st.nA.toLocaleString('vi');$('cS').textContent=st.nS;$('cR').textContent=st.nR}
 function waitText(){const p=REAL*st.boost*gasF();let s;
   if(!p)s='Hạt α từ các nguồn này không đủ năng lượng để làm oxygen-16 phát ra proton: phản ứng đó cần hơn 10 MeV.';
@@ -481,27 +464,48 @@ function results(){const e=demo.e,r=e.kind==='react',f=Math.sqrt(PHYS.U),n1=r?NU
 <table><tr><th>Động lượng (MeV/c)</th><th>Dọc tia</th><th>Vuông góc</th></tr><tr><td>Trước: ${NU.a}</td><td>${z(L(e.pa))}</td><td>0</td></tr><tr><td>Sau: ${n1}</td><td>${z(L(e.b.p))}</td><td>${z(X(e.b.p))}</td></tr><tr><td>Sau: ${n2}</td><td>${z(L(e.B.p))}</td><td>${z(X(e.B.p))}</td></tr></table>`}
 const newReact=()=>setDemo(PHYS.event('react',st.E,'N',SRC,norm([1,0,(Math.random()-.5)*.16]),.6));
 let qk=null,qa=0,qo=0;
-function newQuiz(){qk=Math.random()<.5?'react':'elastic';setDemo(PHYS.event(qk,7.69,'N',SRC,norm([1,0,(Math.random()-.5)*.2]),.5),true);$('qfb').innerHTML='';$('qs').disabled=$('qr').disabled=false}
+function newQuiz(){qk=Math.random()<.5?'react':'elastic';setDemo(PHYS.event(qk,7.69,'N',SRC,norm([1,0,(Math.random()-.5)*.2]),.5),true);st.fb='';$('qfb').innerHTML='';$('qs').disabled=$('qr').disabled=false;sync()}
 function answer(k){if(!demo||demo.answered)return;demo.answered=true;demo.T=demo.end;qa++;const ok=k===qk;if(ok)qo++;$('qok').textContent=qo;$('qall').textContent=qa;$('qs').disabled=$('qr').disabled=true;
-  const e=demo.e;$('qfb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Đúng.':'Chưa đúng.'}</b> ${qk==='react'?`Đây là phản ứng hạt nhân. Một nhánh mảnh và dài là proton (${vn(e.b.E)} MeV), nhánh ngắn và đậm là oxygen-17.`:`Đây là tán xạ đàn hồi. Nhánh đậm dài hơn vẫn là hạt α (${vn(e.b.E)} MeV), nhánh ngắn là hạt nhân nitrogen bị giật lùi. Không có vết mảnh của proton.`}</div>`}
+  const e=demo.e;st.fb=`<b>${ok?'Đúng.':'Chưa đúng.'}</b> ${qk==='react'?`Đây là phản ứng hạt nhân. Một nhánh mảnh và dài là proton (${vn(e.b.E)} MeV), nhánh ngắn và đậm là oxygen-17.`:`Đây là tán xạ đàn hồi. Nhánh đậm dài hơn vẫn là hạt α (${vn(e.b.E)} MeV), nhánh ngắn là hạt nhân nitrogen bị giật lùi. Không có vết mảnh của proton.`}`;$('qfb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${st.fb}</div>`;sync()}
 
-/* ---------- Camera và AR ---------- */
-const vid=$('cam'),tc=document.createElement('canvas'),tx=tc.getContext('2d',{willReadFrequently:true});let stream=null,gray=null,lastV=-1,sc=null,camBusy=0;
-const F=.82; // tiêu cự ước lượng / cạnh dài khung hình
+/* ---------- Camera, thẻ AR và đặt lên mặt bàn (WebXR), cùng cách dùng với các bài AR khác ---------- */
+const vid=$('cam'),tc=document.createElement('canvas'),tx=tc.getContext('2d',{willReadFrequently:true}),B=document.body.classList;let stream=null,gray=null,lastV=-1,sc=null,visit=0,xr=null;
+const F=.85; // tiêu cự ước lượng / cạnh dài khung hình
+const framed=window.top!==window;
+let note='',noteEnd=0;const say=(t,sec=1e9)=>{note=t;noteEnd=performance.now()+sec*1e3};
 function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null}
-async function startCam(){const my=++camBusy;stopCam();
-  if(!navigator.mediaDevices?.getUserMedia)throw{name:'Insecure'};
-  const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:st.facing},width:{ideal:1280},height:{ideal:720}}});
-  if(my!==camBusy){s.getTracks().forEach(t=>t.stop());return}
-  stream=s;vid.srcObject=s;const fm=s.getVideoTracks()[0]?.getSettings?.().facingMode;
-  st.mirror=fm?fm==='user':!matchMedia('(pointer:coarse)').matches;await vid.play().catch(()=>{});lastV=-1}
-async function setView(v){
-  const need=v!=='3d';
-  if(need&&!stream){$('msg').textContent='Đang mở camera…';
-    try{await startCam()}catch(e){stopCam();st.err={NotAllowedError:'Chưa được phép dùng camera. Nếu trang vừa tải lại sau khi bạn cho phép, hãy bấm AR lần nữa. Nếu không, bạn vẫn dùng được chế độ 3D.',NotFoundError:'Không tìm thấy camera trên máy này. Bạn vẫn dùng được chế độ 3D.',NotReadableError:'Camera đang được ứng dụng khác sử dụng. Hãy đóng ứng dụng đó rồi thử lại.',Insecure:'Trình duyệt chỉ mở camera trên trang HTTPS hoặc file mở trực tiếp trên máy tính.'}[e.name]||'Không mở được camera. Bạn vẫn dùng được chế độ 3D.';st.errT=performance.now();v='3d'}
-    if(v!=='3d'&&!stream)return}
-  if(v==='3d'){camBusy++;stopCam()}else st.err=null;
-  st.view=v;st.pose=null;sc=null;st.seen=-9;$('stage').classList.toggle('ar',v!=='3d');sync()}
+async function startCam(){
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Trình duyệt chỉ cho dùng camera khi trang mở qua https hoặc localhost.');
+  try{return await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}})}
+  catch(e){throw Error(e.name==='NotAllowedError'?(framed?'Chưa dùng được camera. Nếu trang vừa tải lại sau khi em cho phép, hãy bấm lại lần nữa.':'Camera đang bị chặn. Hãy cho phép camera ở thanh địa chỉ rồi thử lại.'):e.name==='NotFoundError'?'Không tìm thấy camera trên thiết bị này.':'Không mở được camera. Có thể ứng dụng khác đang dùng nó.')}}
+function openAR(err=''){$('err').textContent=err;$('dlg').showModal()}
+function leave(soft){visit++;stopCam();B.remove('open','feed');say('');st.mode='3d';st.pose=null;sc=null;st.seen=-9;if(!soft)sync()}
+async function enterCam(){
+  leave(true);const v=visit;st.mode='ar';sync();say('Đang mở camera…');let s;
+  try{s=await startCam()}catch(e){if(v===visit){leave();openAR(e.message)}return}
+  if(v!==visit){s.getTracks().forEach(t=>t.stop());return}
+  stream=s;vid.srcObject=s;lastV=-1;await vid.play().catch(()=>{});if(v!==visit)return;
+  B.add('feed');say('Hướng camera vào thẻ AR, hoặc kéo để xoay mô hình.',8)}
+const xrOK=()=>navigator.xr?navigator.xr.isSessionSupported('immersive-ar').catch(()=>false):Promise.resolve(false);
+async function enterXR(){
+  $('dlg').close();leave(true);let ses;
+  try{
+    ses=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay'],domOverlay:{root:document.body}});
+    ses.addEventListener('end',()=>{xr=null;B.remove('xr');gl.bindFramebuffer(gl.FRAMEBUFFER,null);prev=performance.now();leave()});
+    await gl.makeXRCompatible();const layer=new XRWebGLLayer(ses,gl);await ses.updateRenderState({baseLayer:layer,depthNear:.02,depthFar:50});
+    const space=await ses.requestReferenceSpace('local'),src=await ses.requestHitTestSource({space:await ses.requestReferenceSpace('viewer')});
+    xr={ses,layer,space,src,hit:null,at:null}
+  }catch(e){if(ses)ses.end().catch(()=>{});leave();openAR('Không mở được chế độ đặt lên mặt bàn trên máy này. Hãy dùng Camera và thẻ AR.');return}
+  st.mode='xr';B.add('xr');sync();
+  ses.addEventListener('select',()=>{if(!xr||xr.at||!xr.hit)return;xr.at=[...xr.hit.slice(12,15)];say('Đi vòng quanh để quan sát. Kéo để xoay mô hình.',4)});
+  ses.requestAnimationFrame(xrFrame)}
+function xrFrame(t,f){
+  if(!xr)return;xr.ses.requestAnimationFrame(xrFrame);const dt=Math.max(0,Math.min(.05,(t-prev)/1e3||0));prev=t;
+  const h=f.getHitTestResults(xr.src)[0],p=h&&h.getPose(xr.space);xr.hit=p?p.transform.matrix:null;
+  if(!xr.at)say(xr.hit?'Chạm để đặt buồng sương lên vòng tròn trắng.':'Quét chậm quanh mặt bàn.');
+  simulate(dt,!!xr.at);showHint();const v=f.getViewerPose(xr.space);if(gl)renderXR(v)}
+const leaveAR=()=>xr?xr.ses.end():leave();
+const onCard=()=>st.mode==='ar'&&st.pose&&performance.now()/1e3-st.seen<.7;
 function trackMarker(now){
   const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw||vid.currentTime===lastV)return;lastV=vid.currentTime;
   const k=Math.min(1,560/Math.max(vw,vh)),w=Math.round(vw*k),h=Math.round(vh*k);if(tc.width!==w||tc.height!==h){tc.width=w;tc.height=h;gray=new Uint8Array(w*h);sc=null}
@@ -509,16 +513,15 @@ function trackMarker(now){
   const c=MARKER.detect(gray,w,h);
   if(!c){if(now-st.seen>.5)sc=null;return}
   sc=sc?sc.map((p,i)=>{const dx=c[i][0]-p[0],dy=c[i][1]-p[1],a=Math.max(.22,Math.min(1,Math.hypot(dx,dy)/2.5));return[p[0]+dx*a,p[1]+dy*a]}):c;
-  const P=MARKER.pose(sc,F*Math.max(w,h),w/2,h/2,st.pose);if(P){st.pose=P;st.seen=now}}
+  const P=MARKER.pose(sc,F*Math.max(w,h),w/2,h/2,st.pose);if(P){if(st.seen<0)say('');st.pose=P;st.seen=now}}
 
 /* ---------- Vẽ ---------- */
-let W=1,H=1,root=M.id(),proj=M.id();const MK=10; // cạnh marker ứng với 10 cm trong mô hình
+let W=1,H=1,VH=1,root=M.id(),proj=M.id();const MK=12; // cạnh thẻ ứng với 12 cm trong mô hình
 function camera(){
-  if(st.view==='3d'){const tall=demo&&!demo.quick,f=2.7,d=(tall?31:25)/st.zoom/Math.min(1,W/H*.95),V=M.x(M.t(0,0,-d),M.x(M.rx(st.pitch),M.x(M.ry(st.yaw),M.t(0,tall?-6:-3.4,0))));
+  if(st.mode==='3d'){const tall=demo&&!demo.quick,f=2.7,d=(tall?31:25)/st.zoom/Math.min(1,W/H*.95),V=M.x(M.t(0,0,-d),M.x(M.rx(st.pitch),M.x(M.ry(st.yaw),M.t(0,tall?-6:-3.4,0))));
     proj=M.P(f*H/W,f,1,200);root=V;return true}
   const vw=vid.videoWidth||16,vh=vid.videoHeight||9,s=Math.max(W/vw,H/vh)*F*Math.max(vw,vh);proj=M.P(2*s/W,2*s/H,.5,400);
-  if(st.view==='free'){const d=46/st.zoom/Math.min(1,W/H*.95);root=M.x(M.t(0,-1,-d),M.x(M.rx(st.pitch),M.x(M.ry(st.yaw),M.t(0,demo&&!demo.quick?-6:-3.4,0))));return true}
-  if(!st.pose||performance.now()/1e3-st.seen>.7)return false;
+  if(!onCard()){const d=46/st.az/Math.min(1,W/H*.95);root=M.x(M.t(0,-1,-d),M.x(M.rx(st.pitch),M.x(M.ry(st.yaw),M.t(0,demo&&!demo.quick?-6:-3.4,0))));return true}
   const{R,t}=st.pose,k=1/MK; // marker (x phải, y lên giấy, z ra khỏi giấy) -> mô hình (y lên)
   const V=[R[0],-R[3],-R[6],0,R[1],-R[4],-R[7],0,R[2],-R[5],-R[8],0,t[0]*MK,-t[1]*MK,-t[2]*MK,1];
   const C=[1,0,0,0,0,0,1,0,0,-1,0,0,0,0,0,1];root=M.x(M.x(V,C),M.x(M.ry(st.ax),M.s(st.az)));return true}
@@ -527,21 +530,20 @@ function draw(g,m,c,a=1,o={}){const mv=m?M.x(root,m):root;gl.uniformMatrix4fv(pm
   gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,g.n)}
 function rod(p,q,r,c,a=1,o){const d=add(q,mul(p,-1)),l=Math.hypot(...d);if(l<1e-4)return;const y=mul(d,1/l),x=norm(cross(Math.abs(y[1])>.95?[1,0,0]:[0,1,0],y)),z=cross(x,y);draw(G.cyl,[...mul(x,r),0,...d,0,...mul(z,r),0,...p,1],c,a,o)}
 const ball=(p,r,c,a,o)=>draw(G.sph,[r,0,0,0,0,r,0,0,0,0,r,0,...p,1],c,a,o);
-function drops(p,T,tint){p.sync();const s=Math.hypot(root[0],root[1],root[2]);gl.uniformMatrix4fv(pd.u.MV,false,root);gl.uniform1f(pd.u.T,T);gl.uniform1f(pd.u.K,proj[5]*cv.height/2);gl.uniform1f(pd.u.Z,s);gl.uniform1f(pd.u.tint,tint);
+function drops(p,T,tint){p.sync();const s=Math.hypot(root[0],root[1],root[2]);gl.uniformMatrix4fv(pd.u.MV,false,root);gl.uniform1f(pd.u.T,T);gl.uniform1f(pd.u.K,proj[5]*VH/2);gl.uniform1f(pd.u.Z,s);gl.uniform1f(pd.u.tint,tint);
   gl.bindBuffer(gl.ARRAY_BUFFER,p.b);gl.vertexAttribPointer(0,4,gl.FLOAT,false,32,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,32,16);gl.drawArrays(gl.POINTS,0,p.n)}
 const tags=new Map();
 function tag(id,html,p,c){let e=tags.get(id);if(!e){e=document.createElement('div');e.className='tag';$('tags').append(e);tags.set(id,e)}
   if(e._h!==html){e._h=html;e.innerHTML=html}e.style.setProperty('--c',c);const v=M.v(root,p),q=M.v(proj,v);e._on=q[3]>0;if(!e._on)return;
-  let x=(q[0]/q[3]*.5+.5)*W;const y=(.5-q[1]/q[3]*.5)*H;if(st.mirror&&st.view!=='3d')x=W-x;const w=e.offsetWidth||60;e.style.transform=`translate(${Math.max(4,Math.min(W-w-4,x-w/2))}px,${Math.max(4,Math.min(H-34,y-36))}px)`}
-function render(){
-  const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||1;H=cv.clientHeight||1;const pw=Math.round(W*r),ph=Math.round(H*r);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
-  gl.viewport(0,0,pw,ph);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);for(const e of tags.values())e._on=false;
-  if(camera()){
-    const L=M.v(root,[.45,1,.55]),O=M.v(root,[0,0,0]);Ldir=norm([L[0]-O[0],L[1]-O[1],L[2]-O[2]]);
+  const x=(q[0]/q[3]*.5+.5)*W,y=(.5-q[1]/q[3]*.5)*H,w=e.offsetWidth||60;e.style.transform=`translate(${Math.max(4,Math.min(W-w-4,x-w/2))}px,${Math.max(4,Math.min(H-34,y-36))}px)`}
+function clear(){gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);for(const e of tags.values())e._on=false}
+function showTags(){for(const e of tags.values())e.style.display=e._on?'':'none'}
+function begin(){const L=M.v(root,[.45,1,.55]),O=M.v(root,[0,0,0]);Ldir=norm([L[0]-O[0],L[1]-O[1],L[2]-O[2]]);
     gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);
-    gl.useProgram(pm.p);gl.uniformMatrix4fv(pm.u.P,false,proj);gl.uniform3fv(pm.u.L,Ldir);
-    if(st.view==='3d')draw(G.table,null,[.42,.27,.18],1,{spec:.05});
-    draw(G.base,null,[.55,.6,.62],1,{spec:.4});draw(G.foot,null,[.78,.25,.1]);draw(G.floor,null,[.012,.02,.024],1,{spec:.03});
+    gl.useProgram(pm.p);gl.uniformMatrix4fv(pm.u.P,false,proj);gl.uniform3fv(pm.u.L,Ldir)}
+function paint(){
+    begin();if(st.mode==='3d')draw(G.table,null,[.42,.27,.18],1,{spec:.05});
+    draw(G.base,null,[.55,.6,.62],1,{spec:.4});draw(G.foot,null,[.75,.12,.15]);draw(G.floor,null,[.012,.02,.024],1,{spec:.03});
     draw(G.rim,null,[.62,.67,.69],1,{spec:.5});draw(G.felt,null,[.2,.27,.28],1,{spec:0});
     // nguồn α: chân đế, hộp chì có khe
     const s=SRC;rod([s[0]-.45,FLOOR,0],[s[0]-.45,s[1],0],.12,[.6,.62,.64],1,{spec:.5});rod([s[0]-.95,s[1],0],[s[0]-.02,s[1],0],.5,[.5,.53,.57],1,{spec:.5});rod([s[0]-.02,s[1],0],[s[0]+.01,s[1],0],.24,[1,.69,.18],1);
@@ -560,55 +562,74 @@ function render(){
         else if(d.T<TM){tag('ba',NU.a,add(c,add(mul(e.dir,-1.9),[0,.7,0])),C.a);tag('bn',NU[e.target],add(c,[.3,1.3,0]),tg)}
         else if(re&&d.T<TS)tag('bf',NU.F,add(c,[0,1.5,0]),C.f);
         else if(d.T>TM+.4){tag('b1',re?NU.p:NU.a,add(c,add(mul(e.b.dir,re?2:1.3),[0,.5,0])),re?C.p:C.a);tag('b2',re?NU.O17:NU[e.target],add(c,add(mul(e.B.dir,.7),[0,1.4,0])),re?C.o:tg)}}}
-  }
-  for(const e of tags.values())e.style.display=e._on?'':'none'}
-let msgV='';
-function message(now){let m='';if(st.err&&performance.now()-st.errT<9000)m=st.err;
-  else if(st.view==='marker'&&!(now-st.seen<.7))m='Hướng camera vào marker (thẻ của các bài AR trước cũng được). Giữ trọn viền đen và lề trắng trong khung hình.';
-  if(m!==msgV||$('msg').textContent!==m)$('msg').textContent=msgV=m}
-function step(dt){
-  const now=performance.now()/1e3;if(st.view==='marker'&&stream)trackMarker(now);
-  if(!st.pause){st.t+=dt;
-    if(demo){if(demo.play){demo.T=Math.min(demo.end,demo.T+dt);if(demo.T>=demo.end&&demo.play){demo.play=false;sync()}$('scrub').value=demo.T}}
+}
+function render(){
+  const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||1;H=cv.clientHeight||1;const pw=Math.round(W*r),ph=Math.round(H*r);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+  VH=ph;gl.viewport(0,0,pw,ph);clear();camera();paint();showTags()}
+function renderXR(v){
+  gl.bindFramebuffer(gl.FRAMEBUFFER,xr.layer.framebuffer);clear();W=$('stage').clientWidth||1;H=$('stage').clientHeight||1;
+  if(v)for(const e of v.views){const p=xr.layer.getViewport(e);gl.viewport(p.x,p.y,p.width,p.height);VH=p.height;proj=[...e.projectionMatrix];const V=[...e.transform.inverse.matrix];
+    if(xr.at){root=M.x(V,M.x(M.t(...xr.at),M.x(M.ry(st.ax+.6),M.s(.01*st.az))));paint()} // 1 cm trong mô hình = 1 cm thật
+    else if(xr.hit){root=M.x(V,[...xr.hit]);begin();draw(G.ring,null,[1,1,1],1,{spec:0})}}
+  showTags()}
+/* Dòng nhắc: việc cần làm trước, sau đó là lời giải thích nếu bảng đang bị ẩn */
+let hintV='';
+function showHint(){
+  let m=performance.now()<noteEnd?note:'';
+  if(!m&&st.mode!=='3d'&&!$('panel').offsetParent)m=st.tab==='react'?demo?.cap||'':st.tab==='quiz'?st.fb||'Đây là vết của tán xạ hay của phản ứng hạt nhân?':'';
+  if(m!==hintV){hintV=m;$('hint').innerHTML=m;$('hint').hidden=!m}}
+function simulate(dt,run=true){
+  if(run&&!st.pause){st.t+=dt;
+    if(demo){if(demo.play){demo.T=Math.min(demo.end,demo.T+dt);if(demo.T>=demo.end){demo.play=false;sync()}$('scrub').value=demo.T}}
     else{if(st.beam){st.acc+=dt*st.rate*(.6+Math.random()*.8);while(st.acc>1){st.acc--;fire()}stats()}
       st.rain+=dt*22;while(st.rain>1){st.rain--;const r=Math.sqrt(Math.random())*7.4,t=Math.random()*6.283;live.put(r*Math.cos(t),FLOOR+.3+Math.random()*2.5,r*Math.sin(t),st.t,.05,1.6,0)}}}
-  if(demo&&!demo.quick)caption();message(now);if(gl)render()}
-let prev=0;function loop(t){const dt=Math.min(.05,(t-prev)/1e3||0);prev=t;step(dt);requestAnimationFrame(loop)}
+  if(demo&&!demo.quick)caption()}
+function step(dt){if(st.mode==='ar'&&stream)trackMarker(performance.now()/1e3);simulate(dt);showHint();if(gl)render()}
+let prev=0;function loop(t){requestAnimationFrame(loop);if(xr)return;const dt=Math.max(0,Math.min(.05,(t-prev)/1e3||0));prev=t;step(dt)}
 
 /* ---------- Giao diện ---------- */
-const press=(b,v)=>$(b).setAttribute('aria-pressed',!!v);
-function sync(){press('v3d',st.view==='3d');press('vmk',st.view==='marker');press('vfree',st.view==='free');press('btint',st.tint);press('bpause',st.pause);$('bpause').textContent=st.pause?'Tiếp tục':'Tạm dừng';
-  const ar=st.view!=='3d';$('bflip').hidden=$('bcam').hidden=!ar;$('btop').hidden=st.view==='marker';press('bflip',st.mirror);$('stage').classList.toggle('mirror',ar&&st.mirror);
-  $('bbeam').textContent=st.beam?'Tắt chùm α':'Bật chùm α';if(demo)$('bplay').textContent=demo.play?'Dừng':demo.T>=demo.end?'Phát lại':'Phát';waitText()}
-function tab(k,e){st.tab=k;for(const i of['beam','react','quiz','info']){$(i).hidden=i!==k;$('t-'+i).setAttribute('aria-selected',i===k)}$('panel').scrollTop=0;st.pause=false;
+const btn=(t,f,o={})=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(o.main)b.className='main';if(o.on!==undefined)b.setAttribute('aria-pressed',!!o.on);if(o.id)b.id=o.id;if(o.off)b.disabled=true;return b};
+const slider=(t,id,min,max,s,v,f)=>{const l=document.createElement('label');l.className='tool';l.innerHTML=`${t} <input id="${id}" type="range" min="${min}" max="${max}" step="${s}">`;l.lastChild.value=v;l.lastChild.oninput=e=>f(+e.target.value);return l};
+const TABS={beam:'Chùm tia',react:'Phản ứng',quiz:'Thử thách',info:'Bài học'};
+const togglePlay=()=>{if(demo.T>=demo.end)demo.T=0;demo.play=!demo.play;st.pause=false;sync()},playText=()=>demo.play?'Dừng':demo.T>=demo.end?'Phát lại':'Phát';
+function bar(){
+  const ar=st.mode!=='3d',act=[];
+  if(st.tab==='react')act.push(btn(playText(),togglePlay,{main:1}),btn('Phản ứng khác',()=>{newReact();st.pause=false;sync()}));
+  else if(st.tab==='quiz'){if(ar)act.push(btn('Tán xạ đàn hồi',()=>answer('elastic'),{off:demo.answered}),btn('Phản ứng hạt nhân',()=>answer('react'),{off:demo.answered}),btn('Vết tiếp theo',newQuiz,{main:1}))}
+  else{act.push(btn(st.beam?'Tắt chùm α':'Bật chùm α',()=>{st.beam=!st.beam;sync()},{main:1}),btn(st.pause?'Tiếp tục':'Tạm dừng',()=>{st.pause=!st.pause;sync()},{on:st.pause}));if(ar&&st.last)act.push(btn('Xem lại vết rẽ nhánh',()=>tab('react',st.last)))}
+  act.push(btn('Tô màu vết',()=>{st.tint=st.tint?0:1;sync()},{on:st.tint}));
+  $('bar').replaceChildren(...(ar?[slider('Cỡ','size',.3,2.5,.05,st.az,v=>{st.az=v}),btn('Thoát',leaveAR),...['beam','react','quiz'].map(k=>btn(TABS[k],()=>tab(k),{on:st.tab===k})),...act,btn('Tuỳ chỉnh',()=>B.toggle('open'),{id:'more'})]
+    :[...act,btn('Nhìn từ trên',()=>{st.pitch=1.5;st.yaw=0}),btn('Nhìn nghiêng',()=>{st.yaw=.5;st.pitch=.85;st.zoom=1})]))}
+function sync(){const ar=st.mode!=='3d';B.toggle('ar',ar);
+  $('modes').replaceChildren(btn('Thí nghiệm',leaveAR,{on:!ar}),btn('Xem AR',()=>openAR(),{on:ar}));
+  $('bbeam').textContent=st.beam?'Tắt chùm α':'Bật chùm α';if(demo)$('bplay').textContent=playText();waitText();bar()}
+function tab(k,e){st.tab=k;for(const i in TABS){$(i).hidden=i!==k;$('t-'+i).setAttribute('aria-selected',i===k)}$('panel').scrollTop=0;st.pause=false;
   if(k==='react')e?setDemo(e):newReact();else if(k==='quiz'){newQuiz();st.pitch=1.15}else demo=null;sync()}
-for(const i of['beam','react','quiz','info'])$('t-'+i).onclick=()=>tab(i);
-$('v3d').onclick=()=>setView('3d');$('vmk').onclick=()=>setView('marker');$('vfree').onclick=()=>setView('free');
-$('bpause').onclick=()=>{st.pause=!st.pause;sync()};$('btint').onclick=()=>{st.tint=st.tint?0:1;sync()};
-$('btop').onclick=()=>{st.pitch=1.5;st.yaw=0};$('breset').onclick=()=>{st.yaw=.5;st.pitch=.85;st.zoom=1;st.ax=0;st.az=1};
-$('bflip').onclick=()=>{st.mirror=!st.mirror;sync()};
-$('bcam').onclick=()=>{st.facing=st.facing==='user'?'environment':'user';stopCam();setView(st.view)};
-$('bwide').onclick=()=>press('bwide',$('app').classList.toggle('wide'));
-$('bbeam').onclick=()=>{st.beam=!st.beam;sync()};$('bclear').onclick=()=>{st.nA=st.nS=st.nR=0;st.last=null;$('fork').hidden=true;live.clear();stats()};
+for(const i in TABS)$('t-'+i).onclick=()=>tab(i);
+$('sheetX').onclick=()=>B.remove('open');
+$('goCam').onclick=()=>{$('dlg').close();enterCam()};$('goXR').onclick=enterXR;$('dlgX').onclick=()=>$('dlg').close();xrOK().then(ok=>{$('xrOpt').hidden=!ok});
+for(const a of document.querySelectorAll('a[href="the-ar.html"]'))a.addEventListener('click',e=>{if(framed){e.preventDefault();$('dlg').close();$('card').showModal()}});
+$('cardX').onclick=()=>$('card').close();
+$('bbeam').onclick=()=>{st.beam=!st.beam;sync()};$('bclear').onclick=()=>{st.nA=st.nS=st.nR=0;st.last=null;$('fork').hidden=true;live.clear();stats();sync()};
 $('src').onchange=e=>{st.E=+e.target.value;sync()};$('gas').onchange=e=>{st.gas=e.target.value;sync()};$('prob').onchange=e=>{st.boost=+e.target.value;sync()};
-$('rate').oninput=e=>{st.rate=+e.target.value;$('ratev').textContent=st.rate;sync()};
+$('rate').oninput=e=>{st.rate=+e.target.value;$('ratev').textContent=st.rate;waitText()};
 $('bana').onclick=()=>{$('fork').hidden=true;tab('react',st.last)};
-$('scrub').oninput=e=>{demo.T=+e.target.value;demo.play=false;sync()};
-$('bplay').onclick=()=>{if(demo.T>=demo.end)demo.T=0;demo.play=!demo.play;st.pause=false;sync()};
+$('scrub').oninput=e=>{const p=demo.play;demo.T=+e.target.value;demo.play=false;if(p)sync()};
+$('bplay').onclick=togglePlay;
 $('bagain').onclick=()=>{demo.T=0;demo.play=true;st.pause=false;sync()};$('bnew').onclick=()=>{newReact();st.pause=false;sync()};
 $('qs').onclick=()=>answer('elastic');$('qr').onclick=()=>answer('react');$('qn').onclick=newQuiz;
-$('bmk').onclick=()=>$('dlg').showModal();$('bclose').onclick=()=>$('dlg').close();
-$('bprint').hidden=window.top!==window;$('bprint').onclick=()=>window.print();
-const pts=new Map();let pinch=0;
-const zoom=k=>{const i=st.view==='marker'?'az':'zoom';st[i]=Math.max(.35,Math.min(3.5,st[i]*k))};
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pinch=0});
-cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=(e.clientX-p[0])*(st.mirror&&st.view!=='3d'?-1:1),dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+/* Xoay, phóng; trong chế độ mặt bàn thì chạm vào chỗ nào ngoài nút cũng được */
+const pts=new Map();let pinch=0;const ui='button,input,label,select,a,#panel';
+const zoom=k=>{if(st.mode==='3d')st.zoom=Math.max(.35,Math.min(3.5,st.zoom*k));else{st.az=Math.max(.3,Math.min(2.5,st.az*k));if($('size'))$('size').value=st.az}};
+document.addEventListener('beforexrselect',e=>{if(e.target.closest?.(ui))e.preventDefault()});
+document.addEventListener('pointerdown',e=>{if(e.target!==cv&&!(st.mode==='xr'&&!e.target.closest(ui)))return;pts.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;if(e.target===cv)try{cv.setPointerCapture(e.pointerId)}catch(x){/* con trỏ đã nhả */}});
+document.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(d/pinch);pinch=d;return}
-  if(st.view==='marker')st.ax+=dx*.01;else{st.yaw+=dx*.008;st.pitch=Math.max(.02,Math.min(1.55,st.pitch+dy*.008))}});
-for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{pts.delete(e.pointerId);pinch=0});
+  if(st.mode==='xr'||onCard())st.ax+=dx*.008;else{st.yaw+=dx*.008;st.pitch=Math.max(.02,Math.min(1.55,st.pitch+dy*.008))}});
+for(const n of['pointerup','pointercancel'])document.addEventListener(n,e=>{pts.delete(e.pointerId);pinch=0});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001))},{passive:false});
 document.addEventListener('visibilitychange',()=>{prev=performance.now()});
-window.lab={st,step,tab,setView,get demo(){return demo}};
+window.lab={st,step,tab,enterCam,enterXR,leaveAR,openAR,get demo(){return demo},get xr(){return xr}};
 sync();for(let i=0;i<50;i++){st.t+=.05;st.acc+=.05*st.rate;while(st.acc>1){st.acc--;fire()}}stats();
 requestAnimationFrame(loop);
 }

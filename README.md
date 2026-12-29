@@ -6,7 +6,7 @@ Thí nghiệm thực tế ảo tăng cường: chùm hạt α (helium) bắn ph�
 
 **Mở chương trình:** https://vnvunguyen.github.io/phan-ung-hat-nhan-buong-suong-ar/
 
-**In marker:** https://vnvunguyen.github.io/phan-ung-hat-nhan-buong-suong-ar/marker.svg
+**In thẻ AR:** https://vnvunguyen.github.io/phan-ung-hat-nhan-buong-suong-ar/the-ar.html
 
 ## Làm thí nghiệm
 
@@ -16,10 +16,12 @@ Thí nghiệm thực tế ảo tăng cường: chùm hạt α (helium) bắn ph�
 
 ## Xem AR
 
-- **AR marker:** in marker ra giấy A4 (giữ nguyên lề trắng) hoặc mở trên một màn hình khác, rồi hướng camera vào. Đây là thẻ ArUco số 1, dùng chung với các bài AR khác.
-- **Thẻ đã in cho các bài trước cũng dùng được:** thẻ ArUco MIP 36h12 số 0 đến 17, thẻ của nhóm bài điện trường (cân xoắn Coulomb, đường sức điện, địa hình điện thế, hạt trong điện trường, máy lọc bụi) và thẻ của bài tán xạ hạt alpha.
-- **AR tự do:** không cần marker, buồng sương hiện trên hình camera; kéo để xoay, chụm hai ngón để đổi cỡ.
-- Không có camera thì dùng chế độ **3D**.
+Bấm **Xem AR** ở thanh trên cùng rồi chọn:
+
+1. **Đặt lên mặt bàn** (Android có ARCore, trình duyệt Chrome): quét mặt bàn, chạm để đặt buồng sương. Nút này chỉ hiện trên máy hỗ trợ.
+2. **Camera và thẻ AR** (cả iPhone): hướng camera vào thẻ đã in. Chưa có thẻ, mô hình hiện giữa khung hình và kéo để xoay.
+
+Thẻ để in là thẻ ArUco số 1, dùng chung với các bài AR khác. Bài này cũng nhận thẻ ArUco MIP 36h12 số 0 đến 17, thẻ của nhóm bài điện trường và thẻ của bài tán xạ hạt alpha.
 
 Hình camera chỉ xử lí trên máy, không gửi đi đâu.
 
